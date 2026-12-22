@@ -1,0 +1,61 @@
+---
+navigation:
+  parent: items-blocks-machines/items-blocks-machines-index.md
+  title: Bus de importación ME
+  icon: import_bus
+  position: 220
+categories:
+- devices
+item_ids:
+- ae2:import_bus
+---
+
+# El bus de importación
+
+<GameScene zoom="8" background="transparent">
+<ImportStructure src="../assets/blocks/import_bus.snbt" />
+</GameScene>
+
+El bus de importación saca objetos y fluidos (y lo que sea, si hay complementos) del inventario que toca y los empuja al
+[almacenamiento de red](../ae2-mechanics/import-export-storage.md).
+
+Para reducir el lag, si el bus de importación lleva un rato sin importar nada, entra en una especie de "modo de reposo"
+en el que funciona despacio, y se despierta y acelera hasta su velocidad máxima (4 operaciones por segundo) cuando
+consigue importar algo.
+
+Son [subpartes de cable](../ae2-mechanics/cable-subparts.md).
+
+## Filtrado
+
+Por defecto, el bus importa todo aquello a lo que tiene acceso. Los objetos que insertes en sus ranuras de filtro actúan
+como lista blanca, y solo permiten importar esos objetos específicos.
+
+Puedes arrastrar objetos y fluidos a las ranuras desde JEI/REI aunque no tengas ninguno.
+
+Haz clic derecho con un contenedor de fluido (como un cubo o un tanque) para poner como filtro ese fluido en vez del
+objeto cubo o tanque.
+
+## Mejoras
+
+El bus de importación admite las siguientes [mejoras](upgrade_cards.md):
+
+*   <ItemLink id="capacity_card" />: aumenta el número de ranuras de filtro
+*   <ItemLink id="speed_card" />: aumenta la cantidad de cosas que se mueven por operación
+*   <ItemLink id="fuzzy_card" />: permite que la interfaz filtre por nivel de daño y/o ignore el NBT de los objetos
+*   <ItemLink id="inverter_card" />: cambia el filtro de lista blanca a lista negra
+*   <ItemLink id="redstone_card" />: añade control por redstone, para que funcione con señal alta, con señal baja o una
+    vez por pulso
+
+## Velocidades
+
+| Tarjetas de aceleración | Objetos movidos por operación |
+|:-------------------|:--------------------------|
+| 0 | 1 |
+| 1 | 8 |
+| 2 | 32 |
+| 3 | 64 |
+| 4 | 96 |
+
+## Receta
+
+<RecipeFor id="import_bus" />
