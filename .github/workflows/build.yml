@@ -70,7 +70,8 @@ jobs:
       # has them, and a copy in the pack would hide those of a newer AE2.
       - name: Package the resource pack
         env:
-          ZIP: ${{ steps.props.outputs.zip }}
+          # Not named ZIP: zip reads its default options from that variable.
+          PACK_FILE: ${{ steps.props.outputs.zip }}
         run: |
           set -euo pipefail
           mkdir -p stage/assets/ae2/lang stage/assets/ae2/ae2guide
@@ -78,7 +79,7 @@ jobs:
           cp assets/ae2/lang/*.json stage/assets/ae2/lang/
           rm stage/assets/ae2/lang/en_us.json
           cp -r assets/ae2/ae2guide/_*/ stage/assets/ae2/ae2guide/
-          (cd stage && zip -r -X "../$ZIP" .)
+          (cd stage && zip -r -X "../$PACK_FILE" .)
 
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -111,13 +112,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TITLE: "AE2 Translations ${{ needs.build.outputs.pack_version }} for Minecraft ${{ needs.build.outputs.minecraft_version }}"
           VERSION: ${{ needs.build.outputs.pack_version }}
-          ZIP: ${{ needs.build.outputs.zip }}
+          PACK_FILE: ${{ needs.build.outputs.zip }}
         run: |
           set -euo pipefail
           notes=(--generate-notes)
           file="changelogs/changelog-$VERSION.md"
           if [ -f "$file" ]; then notes=(--notes-file "$file"); fi
-          gh release create "$GITHUB_REF_NAME" "dist/$ZIP" --verify-tag --title "$TITLE" "${notes[@]}"
+          gh release create "$GITHUB_REF_NAME" "dist/$PACK_FILE" --verify-tag --title "$TITLE" "${notes[@]}"
 
   # Needs the CURSEFORGE_TOKEN secret and the CURSEFORGE_PROJECT_ID variable.
   publish-curseforge:
@@ -148,7 +149,7 @@ jobs:
           RELEASE_TYPE: ${{ inputs.curseforge }}
           VERSION: ${{ needs.build.outputs.pack_version }}
           MC: ${{ needs.build.outputs.minecraft_version }}
-          ZIP: ${{ needs.build.outputs.zip }}
+          PACK_FILE: ${{ needs.build.outputs.zip }}
         run: |
           set -euo pipefail
           : "${CURSEFORGE_TOKEN:?Add the CURSEFORGE_TOKEN secret to the repository}"
@@ -187,11 +188,11 @@ jobs:
           git tag "$tag"
           git push origin "$tag"
 
-          echo "Uploading $ZIP to CurseForge as a $RELEASE_TYPE"
+          echo "Uploading $PACK_FILE to CurseForge as a $RELEASE_TYPE"
           if ! curl -sS --fail-with-body -X POST \
             "https://minecraft.curseforge.com/api/projects/$CURSEFORGE_PROJECT_ID/upload-file" \
             -H "X-Api-Token: $CURSEFORGE_TOKEN" \
-            --form-string "metadata=$metadata" -F "file=@dist/$ZIP"; then
+            --form-string "metadata=$metadata" -F "file=@dist/$PACK_FILE"; then
             echo
             echo "::error::The upload to CurseForge failed; removing tag $tag so a new run uploads it."
             git push --delete origin "$tag" \
