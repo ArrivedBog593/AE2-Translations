@@ -5,8 +5,10 @@ name: Build pack
 #
 # - Every push and pull request checks the language files and builds the zip.
 # - A tag v<pack version>+mc<Minecraft version> also makes a GitHub release.
-# - Running it by hand (Actions > Build pack > Run workflow) with a release
-#   type publishes the pack of the chosen branch to CurseForge.
+# - A pushed commit whose message contains [curseforge], optionally with a
+#   release type ([curseforge beta], [curseforge alpha]), publishes the pack of
+#   that branch to CurseForge. So does running it by hand (Actions > Build pack >
+#   Run workflow) with a release type.
 on:
   push:
     branches:
@@ -126,7 +128,10 @@ jobs:
   # Needs the CURSEFORGE_TOKEN secret and the CURSEFORGE_PROJECT_ID variable.
   publish-curseforge:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.curseforge != 'none'
+    if: >-
+      ${{ (github.event_name == 'push' && github.ref_type == 'branch'
+      && contains(github.event.head_commit.message, '[curseforge'))
+      || (github.event_name == 'workflow_dispatch' && inputs.curseforge != 'none') }}
     runs-on: ubuntu-latest
     # One publish per branch at a time: two together would both pass the tag
     # check before either pushed its tag.
@@ -149,7 +154,8 @@ jobs:
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          RELEASE_TYPE: ${{ inputs.curseforge }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          DISPATCH_TYPE: ${{ inputs.curseforge }}
           VERSION: ${{ needs.build.outputs.pack_version }}
           MC: ${{ needs.build.outputs.minecraft_version }}
           PACK_FILE: ${{ needs.build.outputs.zip }}
@@ -157,6 +163,10 @@ jobs:
           set -euo pipefail
           : "${CURSEFORGE_TOKEN:?Add the CURSEFORGE_TOKEN secret to the repository}"
           : "${CURSEFORGE_PROJECT_ID:?Add the CURSEFORGE_PROJECT_ID variable to the repository}"
+
+          RELEASE_TYPE=release
+          if [[ "$COMMIT_MESSAGE" =~ \[curseforge\ (alpha|beta|release)\] ]]; then RELEASE_TYPE="${BASH_REMATCH[1]}"; fi
+          if [[ "$DISPATCH_TYPE" =~ ^(alpha|beta|release)$ ]]; then RELEASE_TYPE="$DISPATCH_TYPE"; fi
 
           name="AE2 Translations $VERSION for Minecraft $MC"
 
