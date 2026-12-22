@@ -77,4 +77,4 @@ Algunos ejemplos de subredes son:
 * Y así sucesivamente
 
 Para hacer subredes es muy útil la <ItemLink id="quartz_fiber" />. Transfiere energía entre redes sin conectarlas, lo
-que te permite alimentar subredes sin tener que poner aceptores de energía y cables eléctricos por todas partes.
+que te permite alimentar subredes sin tener que poner aceptadores de energía y cables eléctricos por todas partes.

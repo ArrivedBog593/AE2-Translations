@@ -19,8 +19,8 @@ item_ids:
 
 La fibra de cuarzo se usa para compartir energía entre [redes](../ae2-mechanics/me-network-connections.md)
 manteniéndolas separadas. Esto te permite alimentar [subredes](../ae2-mechanics/subnetworks.md) sin tener que poner
-aceptores de energía y cables eléctricos por todas partes. También sirve para evitar que los cables se conecten, aunque
-usar cables de distintos colores o un <ItemLink id="cable_anchor" /> es más barato y eficaz.
+aceptadores de energía y cables eléctricos por todas partes. También sirve para evitar que los cables se conecten,
+aunque usar cables de distintos colores o un <ItemLink id="cable_anchor" /> es más barato y eficaz.
 
 Son [subpartes de cable](../ae2-mechanics/cable-subparts.md).
 

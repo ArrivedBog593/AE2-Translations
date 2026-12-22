@@ -1,0 +1,52 @@
+{
+  "_comment.items": "Guide item and key bindings",
+  "item.guideme.guide": "Guía",
+  "guideme.guidebook.ItemNoGuideId": "Sin id de guía",
+  "guideme.guidebook.ItemInvalidGuideId": "Id de guía inválido: %s",
+
+  "key.guideme.category": "GuideME",
+  "key.guideme.guide": "Abrir guía para objetos",
+  "guideme.guidebook.HoldToShow": "Mantén presionado [%s] para abrir la guía",
+
+  "_comment.screen": "Guide screen",
+  "guideme.guidebook.Search": "Buscar",
+  "guideme.guidebook.SearchNoQuery": "Escribe algo para buscar",
+  "guideme.guidebook.SearchNoResults": "Sin resultados",
+
+  "guideme.guidebook.HistoryGoBack": "Página anterior",
+  "guideme.guidebook.HistoryGoForward": "Página siguiente",
+  "guideme.guidebook.FullWidthView": "Vista de ancho completo",
+  "guideme.guidebook.CloseFullWidthView": "Salir de la vista de ancho completo",
+  "guideme.guidebook.Close": "Cerrar",
+  "guideme.guidebook.ContentFrom": "Contenido de",
+
+  "_comment.pages": "Recipes, scenes and commands inside the pages",
+  "guideme.guidebook.Crafting": "Fabricación",
+  "guideme.guidebook.ShapelessCrafting": "Fabricación (sin forma)",
+  "guideme.guidebook.Smelting": "Fundición",
+  "guideme.guidebook.Blasting": "Alto horno",
+
+  "guideme.guidebook.ShowAnnotations": "Mostrar anotaciones",
+  "guideme.guidebook.HideAnnotations": "Ocultar anotaciones",
+  "guideme.guidebook.ZoomIn": "Acercar",
+  "guideme.guidebook.ZoomOut": "Alejar",
+  "guideme.guidebook.ResetView": "Restablecer vista",
+
+  "guideme.guidebook.RunsCommand": "Ejecuta el comando:",
+  "guideme.guidebook.CommandOnlyWorksInSinglePlayer": "Este comando solo funciona en modo un jugador.",
+
+  "_comment.configuration": "Configuration screen",
+  "guideme.configuration.title": "Configuración de GuideME",
+
+  "guideme.configuration.gui": "Interfaz de usuario",
+  "guideme.configuration.adaptiveScaling": "Escala adaptable de la interfaz",
+  "guideme.configuration.fullWidthLayout": "Diseño de ancho completo",
+
+  "guideme.configuration.guide": "Guías",
+  "guideme.configuration.ignoreTranslatedGuides": "Ignorar las traducciones de las guías",
+  "guideme.configuration.ignoreTranslatedGuides.tooltip": "Carga siempre la versión original de las guías de GuideME, sin importar el idioma seleccionado en la interfaz",
+
+  "guideme.configuration.debug": "Depuración",
+  "guideme.configuration.debug.tooltip": "Ajustes avanzados de depuración para el desarrollo de guías",
+  "guideme.configuration.showDebugGuiOverlays": "Superposiciones de depuración en la interfaz"
+}

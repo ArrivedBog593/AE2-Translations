@@ -12,8 +12,8 @@ Tu red necesita energía para funcionar. Las redes tienen una reserva de energí
 <ItemLink id="energy_acceptor" /> (y los <ItemLink id="controller" />) van llenando. Puedes ver las estadísticas de
 energía de una red haciendo clic derecho en cualquier parte de ella con una <ItemLink id="network_tool" />, o haciendo
 clic derecho en su controlador, si lo tiene. Como la energía se almacena y se distribuye en toda la red, no hay límites
-de transferencia: los dispositivos pueden tomar cantidades de energía tan altas como quieran, y los aceptores de energía
-pueden recibirla a una velocidad prácticamente ilimitada, solo limitada por tu almacenamiento de energía.
+de transferencia: los dispositivos pueden tomar cantidades de energía tan altas como quieran, y los aceptadores de
+energía pueden recibirla a una velocidad prácticamente ilimitada, solo limitada por tu almacenamiento de energía.
 
 ## Recibir energía
 
@@ -58,13 +58,13 @@ Las proporciones de conversión de Forge Energy y TechReborn Energy son:
 
 Por razones bastante obvias, una red no puede recibir ni consumir en un tick del juego más energía de la que puede
 almacenar. Si una red solo puede almacenar 800 AE, cuando sus [dispositivos](../ae2-mechanics/devices.md) pidan energía
-solo podrán usar hasta 800 AE (suponiendo que el almacenamiento esté lleno), y un aceptor de energía solo podrá insertar
-hasta 800 AE en la red (suponiendo que esté vacío).
+solo podrán usar hasta 800 AE (suponiendo que el almacenamiento esté lleno), y un aceptador de energía solo podrá
+insertar hasta 800 AE en la red (suponiendo que esté vacío).
 
-Esta es una causa habitual de comportamientos extraños: alguien hace una red pequeña con solo un aceptor de energía, una
-unidad, una terminal y algunos dispositivos, e intenta volcar en la red un inventario lleno de roca. Insertar toda esa
-roca a la vez en un solo tick del juego requiere más energía de la que la red tiene almacenada, así que no se inserta
-toda, y la red se queda sin energía y se reinicia.
+Esta es una causa habitual de comportamientos extraños: alguien hace una red pequeña con solo un aceptador de energía,
+una unidad, una terminal y algunos dispositivos, e intenta volcar en la red un inventario lleno de roca. Insertar toda
+esa roca a la vez en un solo tick del juego requiere más energía de la que la red tiene almacenada, así que no se
+inserta toda, y la red se queda sin energía y se reinicia.
 
 **Esto se soluciona añadiendo celdas de energía.**
 

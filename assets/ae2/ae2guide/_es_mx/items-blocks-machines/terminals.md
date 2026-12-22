@@ -45,8 +45,8 @@ equivocarse y ponerla al revés. Aquí tienes un ejemplo de lo que hay que hacer
   <LineAnnotation color="#33ff33" from="1 .5 .5" to="1.5 1 .5" alwaysOnTop={true} thickness="0.05"/>
 </GameScene>
 
-Sigues teniendo una terminal y un aceptor de energía, solo que ahora la terminal está del derecho y conectada de verdad
-a la red, y además todo cabe en menos espacio.
+Sigues teniendo una terminal y un aceptador de energía, solo que ahora la terminal está del derecho y conectada de
+verdad a la red, y además todo cabe en menos espacio.
 
 <a name="terminal-ui"></a>
 
