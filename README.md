@@ -24,6 +24,9 @@ It's client-side: every player installs it on their own.
   `assets/ae2/lang/`.
 - **The in-game guide** — the AE2 Guide (powered by GuideMe), under
   `assets/ae2/ae2guide/`.
+- **The guide screen** — the buttons, recipe titles and settings of GuideMe, the mod
+  that shows the guide, under `assets/guideme/lang/`. They apply to the guides of
+  every mod that uses it.
 
 Both are per-language and fall back to English for anything not yet translated,
 so partial translations are perfectly fine. The Spanish guide (`es_es` and `es_mx`)
@@ -35,16 +38,17 @@ Each Minecraft version has its own branch, named after it: `1.21.1` and `26.1.2`
 The texts of AE2 differ a little between them, so open your Pull Request against the
 branch of the version you translated, and against both if the text is in both.
 
-`en_us.json`, the English guide pages and the images and structures they show are
+The `en_us.json` files, the English guide pages and the images and structures they show are
 in the repository as a **reference** for translators. They are not in the published
-pack: the game takes them from AE2 itself.
+pack: the game takes them from the mods themselves.
 
 ---
 
 ## Contributing: interface text
 
 The language files live in `assets/ae2/lang/<locale>.json` (e.g. `de_de.json`,
-`fr_fr.json`, `pt_br.json`).
+`fr_fr.json`, `pt_br.json`). Those of GuideMe are in
+`assets/guideme/lang/` and work the same way.
 
 1. Fork the repo and edit or add your locale's file.
 2. `assets/ae2/lang/en_us.json` is the **source of truth** for keys and order.
@@ -67,6 +71,7 @@ Run it (no compilation needed, Java 11+):
 
 ```
 java scripts/Reorganize.java assets/ae2/lang
+java scripts/Reorganize.java assets/guideme/lang
 ```
 
 What it does:

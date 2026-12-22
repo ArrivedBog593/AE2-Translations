@@ -35,7 +35,7 @@ puede sacarlos.
   </BoxAnnotation>
 
 <DiamondAnnotation pos="3 0.5 0.5" color="#00ff00">
-        A alguna fuente de energía, como otra red o un aceptor de energía.
+        A alguna fuente de energía, como otra red o un aceptador de energía.
     </DiamondAnnotation>
 
   <IsometricCamera yaw="195" pitch="30" />

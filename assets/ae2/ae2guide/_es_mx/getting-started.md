@@ -157,10 +157,10 @@ y con búsqueda.
       mezcla de 4k y 1k, pero es una complicación en la que no entraremos ahora)
 ---
 1.  Coloca la unidad en el suelo.
-2.  El aceptor de energía (y varios otros [dispositivos](ae2-mechanics/devices.md) de AE2) tiene 2 formas, cubo y plana.
-    Se puede cambiar de una a otra en una cuadrícula de fabricación. Si tu aceptor de energía es un cubo, colócalo junto
-    a la unidad. Si es un cuadrado plano, coloca un cable en la unidad y pon el aceptor sobre él.
-3.  Lleva energía al aceptor de energía con un cable, tubería o conducto de tu mod de generación de energía favorito.
+2.  El aceptador de energía (y varios otros [dispositivos](ae2-mechanics/devices.md) de AE2) tiene 2 formas, cubo y
+    plana. Se puede cambiar de una a otra en una cuadrícula de fabricación. Si tu aceptador de energía es un cubo,
+    colócalo junto a la unidad. Si es un cuadrado plano, coloca un cable en la unidad y pon el aceptador sobre él.
+3.  Lleva energía al aceptador de energía con un cable, tubería o conducto de tu mod de generación de energía favorito.
 4.  Coloca un cable encima de la unidad (o donde quede a la altura de los ojos) y pon en él tu terminal o terminal de
     fabricación.
 5.  Mete tus celdas de almacenamiento en la unidad

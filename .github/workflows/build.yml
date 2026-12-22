@@ -63,21 +63,24 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Check the JSON files
-        run: jq empty pack.mcmeta assets/ae2/lang/*.json
+        run: jq empty pack.mcmeta assets/*/lang/*.json
 
-      # Only the translations go in. en_us.json, the English guide and its
-      # images and structures are here for translators to work from: AE2 already
-      # has them, and a copy in the pack would hide those of a newer AE2.
+      # Only the translations go in. The en_us.json files, the English guide and
+      # its images and structures are here for translators to work from: the mods
+      # already have them, and a copy in the pack would hide those of a newer one.
       - name: Package the resource pack
         env:
           # Not named ZIP: zip reads its default options from that variable.
           PACK_FILE: ${{ steps.props.outputs.zip }}
         run: |
           set -euo pipefail
-          mkdir -p stage/assets/ae2/lang stage/assets/ae2/ae2guide
+          mkdir -p stage/assets/ae2/ae2guide
           cp pack.mcmeta pack.png LICENSE stage/
-          cp assets/ae2/lang/*.json stage/assets/ae2/lang/
-          rm stage/assets/ae2/lang/en_us.json
+          for dir in assets/*/lang; do
+            mkdir -p "stage/$dir"
+            cp "$dir"/*.json "stage/$dir/"
+            rm "stage/$dir/en_us.json"
+          done
           cp -r assets/ae2/ae2guide/_*/ stage/assets/ae2/ae2guide/
           (cd stage && zip -r -X "../$PACK_FILE" .)
 
