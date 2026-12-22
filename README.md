@@ -155,8 +155,10 @@ are CC BY-NC-SA); anything you contribute should be your own work or CC0.
 
 - Pushing the tag `v<pack version>+mc<Minecraft version>` (e.g. `v1.2.0+mc1.21.1`)
   makes a GitHub release with the zip.
-- Running the *Build pack* workflow by hand on a branch, with a release type, uploads
-  it to CurseForge. A `curseforge-*` tag keeps the same version from being uploaded
-  twice, so do not delete those.
+- A pushed commit with `[curseforge]` in its message (or `[curseforge beta]`,
+  `[curseforge alpha]`) uploads the pack of that branch to CurseForge. Running the
+  *Build pack* workflow by hand on a branch, with a release type, does the same.
+  A `curseforge-*` tag keeps the same version from being uploaded twice, so do not
+  delete those.
 
 The notes come from `changelogs/changelog-<pack version>.md`.
