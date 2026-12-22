@@ -1,25 +1,202 @@
 name: Build pack
+
+# One branch per Minecraft version (1.21.1, 26.1.2...). This file reads the
+# versions from pack.properties, so it is the same on every branch.
+#
+# - Every push and pull request checks the language files and builds the zip.
+# - A tag v<pack version>+mc<Minecraft version> also makes a GitHub release.
+# - Running it by hand (Actions > Build pack > Run workflow) with a release
+#   type publishes the pack of the chosen branch to CurseForge.
 on:
   push:
-    tags: ['v*']
+    branches:
+      - "**"
+    tags:
+      - "v*"
+  pull_request:
   workflow_dispatch:
+    inputs:
+      curseforge:
+        description: "Publish to CurseForge as"
+        type: choice
+        options: [none, release, beta, alpha]
+        default: none
 
 permissions:
-  contents: write
+  contents: read
 
+# Actions are pinned by commit SHA, with the version in a comment: a tag can be
+# moved to other code by whoever controls the action's repository, a commit
+# cannot.
 jobs:
-  zip:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      pack_version: ${{ steps.props.outputs.pack_version }}
+      minecraft_version: ${{ steps.props.outputs.minecraft_version }}
+      zip: ${{ steps.props.outputs.zip }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Package resource pack
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read pack properties
+        id: props
         run: |
-          NAME="AE2-Translations-${GITHUB_REF_NAME}.zip"
-          zip -r -X "$NAME" pack.mcmeta assets pack.png 2>/dev/null || \
-          zip -r -X "$NAME" pack.mcmeta assets
-          echo "ASSET=$NAME" >> $GITHUB_ENV
-      - name: Upload to Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+          set -euo pipefail
+          prop() {
+            local value
+            value=$(grep -E "^$1=" pack.properties | head -n1 | cut -d= -f2- | sed 's/[[:space:]]*$//')
+            [ -n "$value" ] || { echo "::error::$1 not found in pack.properties" >&2; return 1; }
+            printf '%s' "$value"
+          }
+          pack_version=$(prop pack_version)
+          minecraft_version=$(prop minecraft_version)
+          tag="v$pack_version+mc$minecraft_version"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but pack.properties says $tag"
+            exit 1
+          fi
+          {
+            echo "pack_version=$pack_version"
+            echo "minecraft_version=$minecraft_version"
+            echo "zip=AE2-Translations-$pack_version+mc$minecraft_version.zip"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check the JSON files
+        run: jq empty pack.mcmeta assets/ae2/lang/*.json
+
+      # Only the translations go in. en_us.json, the English guide and its
+      # images and structures are here for translators to work from: AE2 already
+      # has them, and a copy in the pack would hide those of a newer AE2.
+      - name: Package the resource pack
+        env:
+          # Not named ZIP: zip reads its default options from that variable.
+          PACK_FILE: ${{ steps.props.outputs.zip }}
+        run: |
+          set -euo pipefail
+          mkdir -p stage/assets/ae2/lang stage/assets/ae2/ae2guide
+          cp pack.mcmeta pack.png LICENSE stage/
+          cp assets/ae2/lang/*.json stage/assets/ae2/lang/
+          rm stage/assets/ae2/lang/en_us.json
+          cp -r assets/ae2/ae2guide/_*/ stage/assets/ae2/ae2guide/
+          (cd stage && zip -r -X "../$PACK_FILE" .)
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          files: ${{ env.ASSET }}
+          name: pack
+          path: ${{ steps.props.outputs.zip }}
+          retention-days: 14
+          if-no-files-found: error
+
+  # The release notes are changelogs/changelog-<version>.md or, without it,
+  # the ones GitHub writes.
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pack
+          path: dist
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "AE2 Translations ${{ needs.build.outputs.pack_version }} for Minecraft ${{ needs.build.outputs.minecraft_version }}"
+          VERSION: ${{ needs.build.outputs.pack_version }}
+          PACK_FILE: ${{ needs.build.outputs.zip }}
+        run: |
+          set -euo pipefail
+          notes=(--generate-notes)
+          file="changelogs/changelog-$VERSION.md"
+          if [ -f "$file" ]; then notes=(--notes-file "$file"); fi
+          gh release create "$GITHUB_REF_NAME" "dist/$PACK_FILE" --verify-tag --title "$TITLE" "${notes[@]}"
+
+  # Needs the CURSEFORGE_TOKEN secret and the CURSEFORGE_PROJECT_ID variable.
+  publish-curseforge:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.curseforge != 'none'
+    runs-on: ubuntu-latest
+    # One publish per branch at a time: two together would both pass the tag
+    # check before either pushed its tag.
+    concurrency:
+      group: curseforge-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write # needed to push the curseforge-* tags
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pack
+          path: dist
+
+      - name: Publish to CurseForge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          RELEASE_TYPE: ${{ inputs.curseforge }}
+          VERSION: ${{ needs.build.outputs.pack_version }}
+          MC: ${{ needs.build.outputs.minecraft_version }}
+          PACK_FILE: ${{ needs.build.outputs.zip }}
+        run: |
+          set -euo pipefail
+          : "${CURSEFORGE_TOKEN:?Add the CURSEFORGE_TOKEN secret to the repository}"
+          : "${CURSEFORGE_PROJECT_ID:?Add the CURSEFORGE_PROJECT_ID variable to the repository}"
+
+          name="AE2 Translations $VERSION for Minecraft $MC"
+
+          # The English part of the changelog: from the first "## " heading up
+          # to a "---" or <details> line.
+          CHANGELOG=""
+          file="changelogs/changelog-$VERSION.md"
+          if [ -f "$file" ]; then
+            CHANGELOG=$(awk '/^---[[:space:]]*$/ || /^<details>/{ exit } /^## /{ found=1 } found' "$file")
+          fi
+          [ -n "$CHANGELOG" ] || CHANGELOG="$name."
+
+          # A version already on CurseForge (marked with a tag, see the upload
+          # below) is not uploaded again.
+          tag="curseforge-$MC-$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null 2>&1; then
+            echo "$name is already on CurseForge (tag $tag), not uploading it again"
+            exit 0
+          fi
+
+          metadata=$(jq -nc \
+            --arg changelog "$CHANGELOG" \
+            --arg type "$RELEASE_TYPE" \
+            --arg name "$name" \
+            --arg mc "$MC" \
+            '{changelog: $changelog, changelogType: "markdown", releaseType: $type,
+              displayName: $name, gameVersionNames: [$mc]}')
+
+          # The tag goes up BEFORE the upload and comes back down if the upload
+          # fails: the other way round, a tag that failed to push would let the
+          # next run upload a duplicate, which can only be removed by hand.
+          git tag "$tag"
+          git push origin "$tag"
+
+          echo "Uploading $PACK_FILE to CurseForge as a $RELEASE_TYPE"
+          if ! curl -sS --fail-with-body -X POST \
+            "https://minecraft.curseforge.com/api/projects/$CURSEFORGE_PROJECT_ID/upload-file" \
+            -H "X-Api-Token: $CURSEFORGE_TOKEN" \
+            --form-string "metadata=$metadata" -F "file=@dist/$PACK_FILE"; then
+            echo
+            echo "::error::The upload to CurseForge failed; removing tag $tag so a new run uploads it."
+            git push --delete origin "$tag" \
+              || echo "::error::Could not delete tag $tag: delete it by hand before running again."
+            exit 1
+          fi
+          echo
